@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Videoplayer</title>
+<title>Video Player with IndexedDB</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
@@ -169,91 +169,8 @@ body{
 }
 .yes{background:#38bdf8;color:#022c22}
 .no{background:rgba(255,255,255,.15);color:#fff}
-</style>
-</head>
 
-<body>
-
-<div class="topbar">
-  <img class="logo" src="https://drive.google.com/thumbnail?id=1pVLvz0c2tYbX4ZVVPAy1ghL0DHStvf7e&sz=w2000">
-<span class="settings" onclick="openSettings()">⚙</span>
-</div>
-
-<div class="top-text">Video Player</div>
-
-<div class="player">
-
-  <div class="cover">
-    <video id="video" muted playsinline></video>
-  </div>
-
-  <!-- CONTROLS -->
-  <div class="controls">
-    <button onclick="prev()">⏮</button>
-    <button class="play" id="playBtn" onclick="toggle()">▶</button>
-    <button onclick="next()">⏭</button>
-  </div>
-
-<style>
-
-</style>
-
-<!-- After -->
-<div class="add" onclick="zoom()">Fullscreen</div>
-
-  <div class="add" onclick="file.click()">➕ Add Video</div>
-
-  <div class="list" id="list"></div>
-
-  <input type="file" id="file" hidden accept="video/*">
-</div>
-
-<!-- DELETE CONFIRM -->
-<div class="modal" id="deleteModal">
-  <div class="modalBox">
-    <p>Do you want to delete this video?</p>
-    <button class="yes" onclick="confirmDelete()">Yes</button>
-    <button class="no" onclick="closeDelete()">No</button>
-  </div>
-</div>
-<!-- SETTINGS MODAL -->
-<div class="modal" id="settingsModal">
-  <div class="modalBox">
-    <h3>Change Background</h3>
-    <div class="imgGrid" id="settingsGrid">
-        <img src="https://i.ibb.co/zTVdbryZ/de013aa3d799c9797f188f408bdf8268.jpg">
-      <img src="https://i.ibb.co/8gx8BS4X/1d20a039aba4dc4c82771ea3c66e2d54.jpg">
-      <img src="https://i.ibb.co/DPScgsrF/f1b77c0de51121eec732ef83a3ec7c37.jpg">
-      <img src="https://i.ibb.co/0yHnf74b/2bf895a0de170f2ff258b42d6899f618.jpg">
-         <img src="https://i.ibb.co/KpLQXFq6/50bfa025afdee5e622a3b83e610bebfe.jpg">
-      <img src="https://i.ibb.co/fmzX9d6/aa63b5174989763ab84f45d840d3ca32.jpg">
-         <img src="https://i.ibb.co/XZ2fPM2S/fdfaa5dfd4e19b07adf7bdbee9b32ead.jpg">
-      <img src="https://i.ibb.co/hFkg6YRp/96700cdea149b6adf41ffb449c7e0627.jpg">
-      <img src="https://i.ibb.co/jPggQM0p/b42e169df3029cff2b50ce099dc2bc8f.jpg">
-      <img src="https://i.ibb.co/TxvfNRVM/f572857a2d09adc2c567947ca167d66e.jpg">
-         <img src="https://i.ibb.co/4Z4NyB8Z/2be32b7c95a6aa4f9b0abf8278e301c5.jpg">
-      <img src="https://i.ibb.co/pBYxKvKj/4bc8e3f73beec0707b29746c04205947.jpg">
-       
-       
-       
-       
-       
-        <img src="https://i.ibb.co/LXQhh2Tr/7d7ec98360521efa7b9699bb5f0ad533.jpg">
-      <img src="https://i.ibb.co/9mdLFDJZ/b6eef9fda5ef3ea7bcc1e9751a930250.jpg">
-         <img src="https://i.ibb.co/fzmXxjPq/7b4afa33e5bddf06067ea4fc1bb09bbb.jpg">
-      <img src="https://i.ibb.co/272XBYPQ/a4e8713ab66a7ca5aeb2bee7ce99272d.jpg">
-      <img src="https://i.ibb.co/mCR3vR1K/8cd2391b0e8074fd5ba390a55799f750.jpg">
-      <img src="https://i.ibb.co/mrQV5pCv/ff096c4cff4838df7a5a9cf2b6cefc9b.jpg">
-         <img src="https://i.ibb.co/TGPTYN2/2f98f4c0e5d632ed99413d4a4db9e398.jpg">
-      <img src="https://i.ibb.co/zHjwFVB2/8ebdb75fcb50244277dfe960464807d0.jpg">
-         <img src="https://i.ibb.co/Zp0Qk7rx/313ef7ee7df3a08f4e1342e2fde4222a.jpg">
-         
-    </div>
-    <button class="no" onclick="closeSettings()">Close</button>
-  </div>
-</div>
-<style>
-    #settingsModal .imgGrid{
+#settingsModal .imgGrid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:10px;
@@ -273,135 +190,178 @@ body{
   outline:2px solid #38bdf8;
 }
 </style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <img class="logo" src="https://drive.google.com/thumbnail?id=1pVLvz0c2tYbX4ZVVPAy1ghL0DHStvf7e&sz=w2000">
+  <span class="settings" onclick="openSettings()">⚙</span>
+</div>
+
+<div class="top-text">Video Player</div>
+
+<div class="player">
+
+  <div class="cover">
+    <video id="video" muted playsinline></video>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button onclick="prev()">⏮</button>
+    <button class="play" id="playBtn" onclick="toggle()">▶</button>
+    <button onclick="next()">⏭</button>
+  </div>
+
+  <div class="add" onclick="zoom()">Fullscreen</div>
+  <div class="add" onclick="file.click()">➕ Add Video</div>
+  <div class="list" id="list"></div>
+
+  <input type="file" id="file" hidden accept="video/*">
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal" id="deleteModal">
+  <div class="modalBox">
+    <p>Do you want to delete this video?</p>
+    <button class="yes" onclick="confirmDelete()">Yes</button>
+    <button class="no" onclick="closeDelete()">No</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+  <div class="modalBox">
+    <h3>Change Background</h3>
+    <div class="imgGrid" id="settingsGrid">
+      <img src="https://i.ibb.co/zTVdbryZ/de013aa3d799c9797f188f408bdf8268.jpg" onclick="setBg(this.src)">
+      <img src="https://i.ibb.co/8gx8BS4X/1d20a039aba4dc4c82771ea3c66e2d54.jpg" onclick="setBg(this.src)">
+      <img src="https://i.ibb.co/DPScgsrF/f1b77c0de51121eec732ef83a3ec7c37.jpg" onclick="setBg(this.src)">
+      <img src="https://i.ibb.co/0yHnf74b/2bf895a0de170f2ff258b42d6899f618.jpg" onclick="setBg(this.src)">
+      <img src="https://i.ibb.co/KpLQXFq/50bfa025afdee5e622a3b83e610bebfe.jpg" onclick="setBg(this.src)">
+    </div>
+    <button class="no" onclick="closeSettings()">Close</button>
+  </div>
+</div>
+
 <script>
-    function zoom(){
-  if (!document.fullscreenElement) {
-    video.requestFullscreen?.();
-  } else {
-    document.exitFullscreen?.();
-  }
-}
-    const settingsModal = document.getElementById("settingsModal");
-
-/* OPEN / CLOSE */
-function openSettings(){
-  settingsModal.style.display="flex";
-}
-function closeSettings(){
-  settingsModal.style.display="none";
-}
-
-/* BACKGROUND CHANGE */
-function setBg(src){
-  const player = document.querySelector(".player");
-  // Apply the clicked image as background
-  player.style.background = `linear-gradient(rgba(2,6,23,.75), rgba(2,6,23,.75)), url('${src}') center/cover`;
-  
-  // Save to localStorage so it persists
-  localStorage.setItem("bg", src);
-}
-/* RESTORE BG */
-const savedBg = localStorage.getItem("bg");
-if(savedBg) setBg(savedBg); // works with URL directly
-if(savedBg) setBg(Number(savedBg));
 const file = document.getElementById("file");
 const video = document.getElementById("video");
 const list  = document.getElementById("list");
 const playBtn = document.getElementById("playBtn");
 const deleteModal = document.getElementById("deleteModal");
 
-let videos = JSON.parse(localStorage.getItem("videos")||"[]");
 let index = 0;
 let deleteIndex = null;
+let videos = [];
 
-/* PLAY */
-function play(i){
-  if(!videos[i]) return;
-  index=i;
-  video.src = videos[i].src;
-  video.play();
-  playBtn.innerText="⬜";
-  localStorage.setItem("lastIndex",i);
+// ----------------- INDEXEDDB SETUP -----------------
+let db;
+const request = indexedDB.open("VideoDB", 1);
+
+request.onerror = (e) => console.log("DB error:", e.target.error);
+request.onsuccess = (e) => {
+  db = e.target.result;
+  loadVideos();
+};
+request.onupgradeneeded = (e) => {
+  db = e.target.result;
+  if (!db.objectStoreNames.contains("videos")) {
+    db.createObjectStore("videos", { keyPath: "id", autoIncrement: true });
+  }
+};
+
+// ----------------- FULLSCREEN -----------------
+function zoom() {
+  if (!document.fullscreenElement) video.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+video.onclick = () => video.requestFullscreen?.();
+
+// ----------------- SETTINGS -----------------
+const settingsModal = document.getElementById("settingsModal");
+function openSettings(){ settingsModal.style.display="flex"; }
+function closeSettings(){ settingsModal.style.display="none"; }
+function setBg(src){
+  document.querySelector(".player").style.background = `linear-gradient(rgba(2,6,23,.75), rgba(2,6,23,.75)), url('${src}') center/cover`;
+  localStorage.setItem("bg", src);
+}
+const savedBg = localStorage.getItem("bg");
+if(savedBg) setBg(savedBg);
+
+// ----------------- VIDEO LOGIC -----------------
+function loadVideos() {
+  videos = [];
+  const transaction = db.transaction(["videos"], "readonly");
+  const store = transaction.objectStore("videos");
+  const request = store.getAll();
+  request.onsuccess = (e) => {
+    videos = e.target.result;
+    render();
+    if (videos.length > 0) play(0);
+  };
 }
 
-/* TOGGLE */
-function toggle(){
-  if(!video.src) return;
-  if(video.paused){
-    video.play();
-    playBtn.innerText="⬜";
-  }else{
-    video.pause();
-    playBtn.innerText="▶";
+file.onchange = () => {
+  const f = file.files[0];
+  if (!f) return;
+  const transaction = db.transaction(["videos"], "readwrite");
+  const store = transaction.objectStore("videos");
+  store.add({ name: f.name, file: f });
+  transaction.oncomplete = () => loadVideos();
+};
+
+// PLAY
+function play(i) {
+  if (!videos[i]) return;
+  index = i;
+  const url = URL.createObjectURL(videos[i].file);
+  video.src = url;
+  video.play();
+  playBtn.innerText = "⬜";
+}
+
+// TOGGLE
+function toggle() {
+  if (!video.src) return;
+  if (video.paused) {
+    video.play(); playBtn.innerText = "⬜";
+  } else {
+    video.pause(); playBtn.innerText = "▶";
   }
 }
 
-/* NEXT / PREV */
-function next(){
-  if(videos.length===0) return;
-  index=(index+1)%videos.length;
-  play(index);
-}
-function prev(){
-  if(videos.length===0) return;
-  index=(index-1+videos.length)%videos.length;
-  play(index);
-}
+// NEXT / PREV
+function next() { if(videos.length===0) return; index=(index+1)%videos.length; play(index); }
+function prev() { if(videos.length===0) return; index=(index-1+videos.length)%videos.length; play(index); }
 
-/* AUTO NEXT */
-video.onended=next;
+// AUTO NEXT
+video.onended = next;
 
-/* ADD */
-file.onchange=()=>{
-  const f=file.files[0];
-  if(!f) return;
-  const url=URL.createObjectURL(f);
-  videos.push({name:f.name,src:url});
-  save();
-  render();
-  play(videos.length-1);
-};
-
-/* DELETE */
-function askDelete(i){
-  deleteIndex=i;
-  deleteModal.style.display="flex";
-}
+// DELETE
+function askDelete(i){ deleteIndex=i; deleteModal.style.display="flex"; }
 function confirmDelete(){
-  videos.splice(deleteIndex,1);
-  save();
-  render();
-  play(0);
-  closeDelete();
+  if(deleteIndex===null) return;
+  const transaction = db.transaction(["videos"], "readwrite");
+  const store = transaction.objectStore("videos");
+  store.delete(videos[deleteIndex].id);
+  transaction.oncomplete = () => { deleteIndex=null; loadVideos(); closeDelete(); }
 }
-function closeDelete(){
-  deleteModal.style.display="none";
-}
+function closeDelete(){ deleteModal.style.display="none"; }
 
-/* LIST */
-function render(){
+// RENDER LIST
+function render() {
   list.innerHTML="";
   videos.forEach((v,i)=>{
     const d=document.createElement("div");
     d.className="item";
-    d.innerHTML=`<span>${v.name}</span>
-      <img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">`;
-    d.children[0].onclick=()=>play(i);
-    d.children[1].onclick=()=>askDelete(i);
+    d.innerHTML=`<span>${v.name}</span><img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">`;
+    d.children[0].onclick = () => play(i);
+    d.children[1].onclick = () => askDelete(i);
     list.appendChild(d);
   });
 }
-function save(){
-  localStorage.setItem("videos",JSON.stringify(videos));
-}
-
-/* FULLSCREEN */
-video.onclick=()=>video.requestFullscreen?.();
-
-/* RESTORE */
-const lastIndex=localStorage.getItem("lastIndex");
-if(lastIndex && videos[lastIndex]) play(Number(lastIndex));
-render();
 </script>
 
 </body>
