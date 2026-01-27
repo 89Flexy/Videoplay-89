@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Video Player with IndexedDB</title>
+<title>Video Player</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
@@ -17,7 +17,10 @@
 body{
   margin:0;
   min-height:100vh;
-  background:radial-gradient(circle at top,#0b2a3d,#020617 65%);
+  background:#020617;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
   display:flex;
   justify-content:center;
   align-items:center;
@@ -56,15 +59,14 @@ body{
   text-shadow:0 0 12px var(--accent);
 }
 
-/* PLAYER */
+/* PLAYER (TRANSPARENT, NO BLUR) */
 .player{
   width:360px;
   padding:18px;
   border-radius:26px;
-  background:rgba(255,255,255,0.05); /* glass effect */
-  backdrop-filter:blur(12px);
-  border:1px solid rgba(255,255,255,0.15);
-  box-shadow:0 0 45px rgba(56,189,248,0.35); /* blue glow */
+  background:rgba(255,255,255,0.12); /* TRANSPARENT */
+  border:1px solid rgba(255,255,255,0.25);
+  box-shadow:0 0 45px rgba(56,189,248,0.35);
 }
 
 /* COVER */
@@ -72,10 +74,6 @@ body{
   height:220px;
   border-radius:18px;
   overflow:hidden;
-  background:rgba(255,255,255,0.05); /* glassy */
-  backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,0.15);
-  box-shadow:0 0 30px rgba(56,189,248,.6); /* blue glow */
 }
 .cover video{
   width:100%;
@@ -106,7 +104,7 @@ body{
   font-size:22px;
 }
 
-/* ADD */
+/* BUTTONS */
 .add{
   margin-top:12px;
   padding:12px;
@@ -126,7 +124,7 @@ body{
 }
 .item{
   padding:10px;
-  background:rgba(255,255,255,.08);
+  background:rgba(0,0,0,0.35);
   border-radius:12px;
   margin-bottom:8px;
   display:flex;
@@ -135,79 +133,30 @@ body{
 }
 .item span{cursor:pointer}
 .item img{
-  width:20px;
+  width:18px;
   cursor:pointer;
+  opacity:.8;
 }
-
-/* MODALS */
-.modal{
-  position:fixed;
-  inset:0;
-  display:none;
-  justify-content:center;
-  align-items:center;
-  background:rgba(0,0,0,.6);
-  backdrop-filter:blur(6px);
-  z-index:100;
-}
-.modalBox{
-  width:300px;
-  padding:18px;
-  border-radius:22px;
-  background:rgba(255,255,255,0.05);
-  backdrop-filter:blur(12px);
-  border:1px solid rgba(255,255,255,0.15);
-  text-align:center;
-}
-.modalBox button{
-  margin:10px 6px 0;
-  padding:8px 16px;
-  border:none;
-  border-radius:12px;
-  cursor:pointer;
-  backdrop-filter:blur(6px);
-}
-.yes{background:#38bdf8;color:#022c22}
-.no{background:rgba(255,255,255,.15);color:#fff}
-
-#settingsModal .imgGrid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:12px;
-}
-
-#settingsModal .imgGrid img{
-  width:100%;
-  height:80px;
-  object-fit:cover;
-  border-radius:12px;
-  cursor:pointer;
-  box-shadow:0 0 10px rgba(0,0,0,.4);
-}
-
-#settingsModal .imgGrid img:hover{
-  outline:2px solid #38bdf8;
-}
+.item img:hover{opacity:1}
 </style>
 </head>
 
 <body>
 
+<!-- TOP BAR -->
 <div class="topbar">
   <img class="logo" src="https://drive.google.com/thumbnail?id=1pVLvz0c2tYbX4ZVVPAy1ghL0DHStvf7e&sz=w2000">
-  <span class="settings" onclick="openSettings()">⚙</span>
+  <span class="settings" id="settingsBtn">⚙</span>
 </div>
 
 <div class="top-text">Video Player</div>
 
+<!-- PLAYER -->
 <div class="player">
-
   <div class="cover">
-    <video id="video" unmuted playsinline></video>
+    <video id="video" playsinline></video>
   </div>
 
-  <!-- CONTROLS -->
   <div class="controls">
     <button onclick="prev()">⏮</button>
     <button class="play" id="playBtn" onclick="toggle()">▶</button>
@@ -216,149 +165,84 @@ body{
 
   <div class="add" onclick="zoom()">Fullscreen</div>
   <div class="add" onclick="file.click()">➕ Add Video</div>
-  <div class="list" id="list"></div>
 
+  <div class="list" id="list"></div>
   <input type="file" id="file" hidden accept="video/*">
 </div>
 
-<!-- DELETE CONFIRM -->
-<div class="modal" id="deleteModal">
-  <div class="modalBox">
-    <p>Do you want to delete this video?</p>
-    <button class="yes" onclick="confirmDelete()">Yes</button>
-    <button class="no" onclick="closeDelete()">No</button>
-  </div>
-</div>
-
-<!-- SETTINGS MODAL -->
-<div class="modal" id="settingsModal">
-  <div class="modalBox">
-    <h3>Change Background</h3>
-    <div class="imgGrid" id="settingsGrid">
-      <img src="https://i.ibb.co/zTVdbryZ/de013aa3d799c9797f188f408bdf8268.jpg" onclick="setBg(this.src)">
-      <img src="https://i.ibb.co/8gx8BS4X/1d20a039aba4dc4c82771ea3c66e2d54.jpg" onclick="setBg(this.src)">
-      <img src="https://i.ibb.co/DPScgsrF/f1b77c0de51121eec732ef83a3ec7c37.jpg" onclick="setBg(this.src)">
-      <img src="https://i.ibb.co/0yHnf74b/2bf895a0de170f2ff258b42d6899f618.jpg" onclick="setBg(this.src)">
-      <img src="https://i.ibb.co/KpLQXFq/50bfa025afdee5e622a3b83e610bebfe.jpg" onclick="setBg(this.src)">
-    </div>
-    <button class="no" onclick="closeSettings()">Close</button>
-  </div>
-</div>
+<!-- BG PICKER -->
+<input type="file" id="bgPicker" accept="image/*" hidden>
 
 <script>
+/* BACKGROUND */
+const bgPicker = document.getElementById("bgPicker");
+const settingsBtn = document.getElementById("settingsBtn");
+
+const savedBg = localStorage.getItem("customBg");
+if(savedBg) document.body.style.backgroundImage = `url(${savedBg})`;
+
+settingsBtn.onclick = () => bgPicker.click();
+
+bgPicker.onchange = () => {
+  const f = bgPicker.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    document.body.style.backgroundImage = `url(${e.target.result})`;
+    localStorage.setItem("customBg", e.target.result);
+  };
+  r.readAsDataURL(f);
+};
+
+/* VIDEO PLAYER */
 const file = document.getElementById("file");
 const video = document.getElementById("video");
 const list  = document.getElementById("list");
 const playBtn = document.getElementById("playBtn");
-const deleteModal = document.getElementById("deleteModal");
 
-let index = 0;
-let deleteIndex = null;
-let videos = [];
-
-// ----------------- INDEXEDDB SETUP -----------------
-let db;
-const request = indexedDB.open("VideoDB", 1);
-
-request.onerror = (e) => console.log("DB error:", e.target.error);
-request.onsuccess = (e) => {
-  db = e.target.result;
-  loadVideos();
-};
-request.onupgradeneeded = (e) => {
-  db = e.target.result;
-  if (!db.objectStoreNames.contains("videos")) {
-    db.createObjectStore("videos", { keyPath: "id", autoIncrement: true });
-  }
-};
-
-// ----------------- FULLSCREEN -----------------
-function zoom() {
-  if (!document.fullscreenElement) video.requestFullscreen?.();
-  else document.exitFullscreen?.();
-}
-video.onclick = () => video.requestFullscreen?.();
-
-// ----------------- SETTINGS -----------------
-const settingsModal = document.getElementById("settingsModal");
-function openSettings(){ settingsModal.style.display="flex"; }
-function closeSettings(){ settingsModal.style.display="none"; }
-function setBg(src){
-  document.querySelector(".player").style.background = `linear-gradient(rgba(2,6,23,.75), rgba(2,6,23,.75)), url('${src}') center/cover`;
-  localStorage.setItem("bg", src);
-}
-const savedBg = localStorage.getItem("bg");
-if(savedBg) setBg(savedBg);
-
-// ----------------- VIDEO LOGIC -----------------
-function loadVideos() {
-  videos = [];
-  const transaction = db.transaction(["videos"], "readonly");
-  const store = transaction.objectStore("videos");
-  const request = store.getAll();
-  request.onsuccess = (e) => {
-    videos = e.target.result;
-    render();
-    if (videos.length > 0) play(0);
-  };
-}
+let videos = [], index = 0;
 
 file.onchange = () => {
   const f = file.files[0];
-  if (!f) return;
-  const transaction = db.transaction(["videos"], "readwrite");
-  const store = transaction.objectStore("videos");
-  store.add({ name: f.name, file: f });
-  transaction.oncomplete = () => loadVideos();
+  if(!f) return;
+  videos.push(f);
+  render();
+  play(videos.length-1);
 };
 
-// PLAY
-function play(i) {
-  if (!videos[i]) return;
-  index = i;
-  const url = URL.createObjectURL(videos[i].file);
-  video.src = url;
+function play(i){
+  index=i;
+  video.src = URL.createObjectURL(videos[i]);
   video.play();
-  playBtn.innerText = "⬜";
+  playBtn.textContent="⏸";
+}
+function toggle(){
+  if(video.paused){video.play();playBtn.textContent="⏸";}
+  else{video.pause();playBtn.textContent="▶";}
+}
+function next(){ if(videos.length) play((index+1)%videos.length); }
+function prev(){ if(videos.length) play((index-1+videos.length)%videos.length); }
+function zoom(){ video.requestFullscreen?.(); }
+
+/* DELETE VIDEO */
+function del(i){
+  videos.splice(i,1);
+  if(videos.length) play(0);
+  else video.src="";
+  render();
 }
 
-// TOGGLE
-function toggle() {
-  if (!video.src) return;
-  if (video.paused) {
-    video.play(); playBtn.innerText = "⬜";
-  } else {
-    video.pause(); playBtn.innerText = "▶";
-  }
-}
-
-// NEXT / PREV
-function next() { if(videos.length===0) return; index=(index+1)%videos.length; play(index); }
-function prev() { if(videos.length===0) return; index=(index-1+videos.length)%videos.length; play(index); }
-
-// AUTO NEXT
-video.onended = next;
-
-// DELETE
-function askDelete(i){ deleteIndex=i; deleteModal.style.display="flex"; }
-function confirmDelete(){
-  if(deleteIndex===null) return;
-  const transaction = db.transaction(["videos"], "readwrite");
-  const store = transaction.objectStore("videos");
-  store.delete(videos[deleteIndex].id);
-  transaction.oncomplete = () => { deleteIndex=null; loadVideos(); closeDelete(); }
-}
-function closeDelete(){ deleteModal.style.display="none"; }
-
-// RENDER LIST
-function render() {
+function render(){
   list.innerHTML="";
   videos.forEach((v,i)=>{
     const d=document.createElement("div");
     d.className="item";
-    d.innerHTML=`<span>${v.name}</span><img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">`;
-    d.children[0].onclick = () => play(i);
-    d.children[1].onclick = () => askDelete(i);
+    d.innerHTML = `
+      <span>${v.name}</span>
+      <img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">
+    `;
+    d.children[0].onclick=()=>play(i);
+    d.children[1].onclick=()=>del(i);
     list.appendChild(d);
   });
 }
