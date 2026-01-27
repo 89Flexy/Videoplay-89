@@ -114,15 +114,16 @@ video{width:100%;height:100%;object-fit:cover}
     <button onclick="next()">⏭</button>
   </div>
 
-  <div class="list" id="list"></div>
-  <input type="file" id="file" hidden accept="video/*">
   <div onclick="file.click()">➕ Add Video</div>
+  <div class="list" id="list"></div>
+
+  <input type="file" id="file" hidden accept="video/*">
 </div>
 
 <input type="file" id="bgPicker" hidden accept="image/*">
 
 <script>
-/* ---------- BACKGROUND ---------- */
+/* ---------- BACKGROUND (UNCHANGED) ---------- */
 const bgPicker=document.getElementById("bgPicker");
 document.getElementById("settingsBtn").onclick=()=>bgPicker.click();
 
@@ -136,19 +137,23 @@ bgPicker.onchange=()=>{
     localStorage.setItem("bg",e.target.result);
   }
   r.readAsDataURL(bgPicker.files[0]);
-}
+};
 
-/* ---------- INDEXED DB ---------- */
+/* ---------- INDEXEDDB (VIDEO SAVE FIX) ---------- */
 let db;
 const open=indexedDB.open("VideoDB",1);
+
 open.onupgradeneeded=e=>{
   db=e.target.result;
-  db.createObjectStore("videos",{keyPath:"id",autoIncrement:true});
-}
+  if(!db.objectStoreNames.contains("videos")){
+    db.createObjectStore("videos",{keyPath:"id",autoIncrement:true});
+  }
+};
+
 open.onsuccess=e=>{
   db=e.target.result;
-  loadVideos();
-}
+  loadVideos(); // load saved videos on refresh
+};
 
 /* ---------- VIDEO LOGIC ---------- */
 const video=document.getElementById("video");
@@ -160,37 +165,42 @@ let videos=[],index=0;
 
 function loadVideos(){
   videos=[];
-  const tx=db.transaction("videos","readonly").objectStore("videos").getAll();
-  tx.onsuccess=e=>{
+  const req=db.transaction("videos","readonly")
+              .objectStore("videos")
+              .getAll();
+  req.onsuccess=e=>{
     videos=e.target.result;
     render();
     if(videos.length) play(0);
-  }
+  };
 }
 
 file.onchange=()=>{
   const f=file.files[0];
   if(!f) return;
-  const tx=db.transaction("videos","readwrite").objectStore("videos");
+
+  const tx=db.transaction("videos","readwrite")
+              .objectStore("videos");
   tx.add({name:f.name,file:f});
   tx.transaction.oncomplete=loadVideos;
-}
+};
 
 function play(i){
   index=i;
   video.src=URL.createObjectURL(videos[i].file);
   video.play();
-  playBtn.textContent="⬜";
+  playBtn.textContent="⏸";
 }
 function toggle(){
-  if(video.paused){video.play();playBtn.textContent="⬜;}
+  if(video.paused){video.play();playBtn.textContent="⏸";}
   else{video.pause();playBtn.textContent="▶";}
 }
 function next(){ if(videos.length) play((index+1)%videos.length);}
 function prev(){ if(videos.length) play((index-1+videos.length)%videos.length);}
 
 function del(i){
-  const tx=db.transaction("videos","readwrite").objectStore("videos");
+  const tx=db.transaction("videos","readwrite")
+              .objectStore("videos");
   tx.delete(videos[i].id);
   tx.transaction.oncomplete=loadVideos;
 }
@@ -200,7 +210,8 @@ function render(){
   videos.forEach((v,i)=>{
     const d=document.createElement("div");
     d.className="item";
-    d.innerHTML=`<span>${v.name}</span><img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">`;
+    d.innerHTML=`<span>${v.name}</span>
+                 <img src="https://img.icons8.com/ios-glyphs/30/ffffff/trash.png">`;
     d.children[0].onclick=()=>play(i);
     d.children[1].onclick=()=>del(i);
     list.appendChild(d);
