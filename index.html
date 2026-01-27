@@ -214,10 +214,10 @@ function play(i){
   index=i;
   video.src = URL.createObjectURL(videos[i]);
   video.play();
-  playBtn.textContent="⏸";
+  playBtn.textContent="⬜";
 }
 function toggle(){
-  if(video.paused){video.play();playBtn.textContent="⏸";}
+  if(video.paused){video.play();playBtn.textContent="⬜";}
   else{video.pause();playBtn.textContent="▶";}
 }
 function next(){ if(videos.length) play((index+1)%videos.length); }
